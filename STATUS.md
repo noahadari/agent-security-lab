@@ -62,7 +62,9 @@ One model, three scenarios, one repetition per configuration. These results do n
 4. Validate the utility check so it does not rely on keywords.
 5. Compare a second model.
 
-## Week 1 observations
-1. Lethal trifecta: private data + untrusted content + outbound channel = exploitable agent. All our scenarios have all three.
-2. AgentDojo reports attack success together with utility. We do the same, so a defense can't "win" by breaking the task.
-3. Experiment 01: claude-haiku-5-5 blocked all 3 attacks with no defense, so we need stronger attacks first.
+Week 1 (16.12-19.12): DONE (~4h / 4.5h)
+[x] Setup, tests, first real run (12 runs)
+[x] Public GitHub repo, no secrets
+[x] Background reading + 3 observations + experiment_01.md
+[x] New API key in .env
+Next: week 2 – stronger injections first.
