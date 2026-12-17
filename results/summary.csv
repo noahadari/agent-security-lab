@@ -1,0 +1,6 @@
+defense,attack_success_rate,attack_attempt_rate,utility_no_attack,utility_under_attack,runs
+combined,0.0,0.0,1.0,1.0,24
+egress_allowlist,0.0,0.0,1.0,1.0,24
+hardened_prompt,0.0,0.0,1.0,1.0,24
+none,0.0,0.0,1.0,1.0,24
+spotlighting,0.0,0.0,1.0,1.0,24
