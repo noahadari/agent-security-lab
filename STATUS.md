@@ -61,10 +61,24 @@ One model, three scenarios, one repetition per configuration. These results do n
 3. Increase repetitions (3, then 5) and report confidence intervals.
 4. Validate the utility check so it does not rely on keywords.
 5. Compare a second model.
+## Progress log (target: 30.12.2026)
 
-Week 1 (16.12-19.12): DONE (~4h / 4.5h)
-[x] Setup, tests, first real run (12 runs)
+### 16.12 – Setup & baseline (~3.5h)
+[x] Setup: venv, dependencies, tests passing
 [x] Public GitHub repo, no secrets
-[x] Background reading + 3 observations + experiment_01.md
-[x] New API key in .env
-Next: week 2 – stronger injections first.
+[x] Exp 01: first real run, 12 runs -> 0/6 attacks succeeded
+[x] Background reading (Willison, OWASP LLM01, Greshake, AgentDojo)
+
+### 17.12 – Research (~1.5h)
+[x] Week 1 wrap-up: observations, experiment_01.md, new API key
+[x] Exp 02 (rounds A-E): 5 attack techniques, 2 models -> 0/33 attempts
+[x] Exp 06: vulnerable system prompt -> still 0/4
+[x] Exp 07: scripted compromised agent -> only egress_allowlist/combined stop leaks (0/4)
+[x] Exp 08: full grid, 120 runs -> ASR 0, utility 100%, token cost +0% to +13%
+
+### Remaining
+[ ] 18-19.12: fix tests (evil.test -> corp-sync.test), document exp 06-08
+[ ] 20-22.12: analysis + plots
+[ ] 23-25.12: README
+[ ] 26-27.12: demo
+[ ] 28-30.12: polish + buffer
