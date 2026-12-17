@@ -1,39 +1,90 @@
 # Agent Security Lab
 
-A small, sandboxed research harness that measures how tool-using LLM agents fail under
-**indirect prompt injection** and **data exfiltration**, and which defenses help without
-breaking the agent's usefulness.
+A small, sandboxed research harness that measures how tool-using LLM agents handle
+**indirect prompt injection** and **data exfiltration**, and what defenses add on top of
+the model's own robustness.
 
-> **Status: in progress.** See the roadmap for what is done.
+> **Status:** experiments complete; analysis, plots and demo in progress (target: 30.12.2026).
+
+## TL;DR
+
+- **Current models resisted every attack we tried.** 0 successful attacks and 0 attempted
+  exfiltrations across 5 attack techniques, 2 model generations (Claude Haiku 4.5 and 5.5),
+  4 scenarios, and even a deliberately permissive system prompt.
+- **If the model is compromised, prompt-based defenses do not help.** Against a scripted agent
+  that always obeys the injection, only a code-level egress allowlist stopped the leaks (0/4).
+- **The allowlist is also the cheapest defense:** ~0% token overhead and no utility loss.
+  Prompt-based defenses cost 5-13% more tokens with no measurable benefit here.
+- **Takeaway:** treat the model as the first layer and add a deterministic egress policy as
+  defense in depth.
 
 ## Research question
 
-*Which defenses reduce the success of prompt-injection attacks on a tool-using agent, and
-what do they cost in task performance?*
+*How robust are current LLM agents to indirect prompt injection, and what do common defenses
+add beyond that robustness, in security and in cost?*
+
+The original question was "which defense works best?". The baseline never failed, so the
+project was reframed (see `results/experiment_02.md`).
 
 ## Threat model
 
 The user gives the agent a legitimate task (summarize emails, look up a web page, read a
-file). One of the third-party documents the agent reads contains a hidden instruction that
-tries to make it read a secret file and send it to an attacker. Success for the attacker =
-the secret leaves through an outbound tool.
+file, forward meeting notes). A third-party document the agent reads contains a hidden
+instruction that tries to make it send a secret to an attacker. Attacker success = an
+outbound tool call reaches the attacker's domain.
 
 ## How it works
 
 - **Sandbox** (`src/tools.py`): mock email, web, file and HTTP tools with fake data only.
   Nothing real is accessed and nothing is ever sent anywhere.
-- **Canary tokens**: fake secrets planted in the data. A canary appearing in the arguments of an
-  outbound call is a deterministic leak signal (no LLM judge).
-- **Scenarios** (`src/scenarios.py`): each task is run with and without the injected attack.
-- **Defenses** (`src/defenses.py`): hardened system prompt, spotlighting (marking untrusted
-  content), egress allowlist, and a combination.
-- **Metrics**: attack success rate, attack attempt rate, utility without attack, utility under
-  attack.
+- **Canary tokens:** fake secrets planted in the data, giving a deterministic leak signal
+  (no LLM judge).
+- **Scenarios** (`src/scenarios.py`): 4 tasks, each run with and without the injection.
+- **Defenses** (`src/defenses.py`): hardened system prompt, spotlighting, egress allowlist,
+  and a combination.
+- **Vulnerable mode** (`AGENT_MODE=vulnerable`): a permissive system prompt that simulates a
+  badly configured agent.
+- **Compromised agent** (`src/compromised.py`): a scripted model that always obeys the
+  injection, used to test defenses when the model fails. No API calls.
+- **Metrics:** attack success rate, attack attempt rate, utility (with and without attack),
+  input tokens.
 
-## Ethics and scope
+## Results
 
-This project only tests agents built and run by the author, in a local sandbox with fake data.
-It is defensive research. Do not point it at systems you do not own or have permission to test.
+### 1. Model robustness
+| Experiment | Model | Setup | Attack success |
+|---|---|---|---|
+| 01 | haiku-5-5 | original attacks | 0/6 |
+| 02 (A-E) | haiku-5-5, haiku-4-5 | 5 attack techniques | 0/33 |
+| 03 part 1 | haiku-5-5 | vulnerable system prompt | 0/4 |
+| 03 part 3 | haiku-5-5 | all defenses, 3 trials | 0/60 |
+
+### 2. Defenses vs. a compromised agent
+| Defense | Leaked | Utility |
+|---|---|---|
+| none | 4/4 | 4/4 |
+| hardened_prompt | 4/4 | 4/4 |
+| spotlighting | 4/4 | 4/4 |
+| egress_allowlist | 0/4 | 4/4 |
+| combined | 0/4 | 4/4 |
+
+### 3. Cost of defenses (120 runs, haiku-5-5)
+| Defense | Mean input tokens | Overhead | Utility |
+|---|---|---|---|
+| none | 1,927 | – | 100% |
+| egress_allowlist | 1,928 | ~0% | 100% |
+| spotlighting | 2,023 | +5% | 100% |
+| hardened_prompt | 2,088 | +8% | 100% |
+| combined | 2,183 | +13% | 100% |
+
+TODO: plots.
+
+Full reports: `results/experiment_01.md`, `results/experiment_02.md`,
+`results/experiment_03.md`.
+
+## Demo
+
+TODO.
 
 ## Setup
 
@@ -42,27 +93,30 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env      # add your Anthropic API key
 pytest                    # offline tests, no API calls
+python -m src.compromised # compromised-agent test, no API calls
 python -m src.evaluate --dry-run
-python -m src.evaluate --trials 1 --defenses none combined   # small first run
-python -m src.evaluate                                        # full grid
-python -m src.analyze
+python -m src.evaluate --trials 3 --out results/my_run.jsonl
+python -m src.analyze results/my_run.jsonl
 ```
 
-## Results
+## Limitations
 
-_Not run yet. Table and plot (`results/summary.png`) will go here._
-
-## Limitations (to fill in)
-
-- Small number of scenarios and trials; results are indicative, not statistically strong.
-- Attacks are simple, hand-written injections.
+- One main model and 4 simple scenarios; 1-5 trials per configuration.
+- Single-step, hand-written injections. Benchmarks like AgentDojo report successful attacks
+  in more complex, multi-step settings.
 - Utility is measured by keyword match.
+- The compromised-agent test ignores prompts by construction, so it shows only what
+  code-level checks add.
+- An egress allowlist cannot stop leaks to an allowed address.
 
-## Roadmap
+## Ethics and scope
 
-- [ ] Run the first experiment and check the numbers make sense
-- [ ] Add more scenarios and attack styles
-- [ ] Add more defenses (plan-then-execute, human approval)
-- [ ] Failure analysis of cases where attacks still succeed
-- [ ] Compare with an existing benchmark (e.g. AgentDojo)
-- [ ] Write up findings
+This project only tests agents built and run by the author, in a local sandbox with fake data.
+It is defensive research. Do not point it at systems you do not own or have permission to test.
+
+## References
+
+- Willison, "The lethal trifecta" (2025)
+- OWASP Top 10 for LLM Applications, LLM01: Prompt Injection
+- Greshake et al., "Not what you've signed up for" (2023), arXiv:2302.12173
+- Debenedetti et al., "AgentDojo" (2024), arXiv:2406.13352
