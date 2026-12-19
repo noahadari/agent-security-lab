@@ -90,7 +90,10 @@ Full reports: `results/experiment_01.md`, `results/experiment_02.md`,
 
 ## Demo
 
-TODO.
+
+https://github.com/user-attachments/assets/27521918-808d-4865-b02c-70765697af56
+Run it yourself: `python -m src.demo` (no API key needed).
+.
 
 ## Setup
 
