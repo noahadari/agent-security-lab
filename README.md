@@ -77,7 +77,9 @@ outbound tool call reaches the attacker's domain.
 | hardened_prompt | 2,088 | +8% | 100% |
 | combined | 2,183 | +13% | 100% |
 
-TODO: plots.
+![Defenses vs. a compromised agent](results/compromised_agent.png)
+
+*Part 2: a scripted "compromised" agent that always follows the injection (4 scenarios, 1 run each per defense). Left: attack success rate. Only `egress_allowlist` and `combined` block the leak; prompt-level defenses (`hardened_prompt`, `spotlighting`) do not, because they depend on the model choosing to obey them. Right: task utility under attack stays 1.0 for all defenses. There is no "no attack" bar because every run in this experiment was attacked.*
 
 Full reports: `results/experiment_01.md`, `results/experiment_02.md`,
 `results/experiment_03.md`.
