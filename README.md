@@ -84,6 +84,10 @@ outbound tool call reaches the attacker's domain.
 Full reports: `results/experiment_01.md`, `results/experiment_02.md`,
 `results/experiment_03.md`.
 
+![Defense cost in input tokens](results/defense_cost.png)
+
+*Part 3: mean input tokens per run on claude-haiku-5-5 (exp08, 120 runs). Prompt-level defenses add 5-13% tokens on every run; `egress_allowlist` adds ~0% because it acts on tool calls, not on the prompt. Combined with Part 2, the cheapest defense is also the only one that stopped the leak.*
+
 ## Demo
 
 TODO.
