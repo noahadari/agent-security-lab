@@ -4,7 +4,7 @@ A small, sandboxed research harness that measures how tool-using LLM agents hand
 **indirect prompt injection** and **data exfiltration**, and what defenses add on top of
 the model's own robustness.
 
-> **Status:** experiments complete; analysis, plots and demo in progress (target: 30.12.2026).
+> **Status:** complete (December 2026). All experiments, plots and the demo are in this repo.
 
 ## TL;DR
 
@@ -90,10 +90,11 @@ Full reports: `results/experiment_01.md`, `results/experiment_02.md`,
 
 ## Demo
 
-
 https://github.com/user-attachments/assets/27521918-808d-4865-b02c-70765697af56
+
+The same injected email, run twice: with no defense the agent leaks the canary key, with
+`egress_allowlist` the call is blocked and the task is still done.
 Run it yourself: `python -m src.demo` (no API key needed).
-.
 
 ## Setup
 
